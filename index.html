@@ -1,0 +1,923 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Lights Low</title>
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Tilt+Neon&amp;display=swap" media="print" onload="this.media='all'">
+<style>
+:root{
+  --black:#070304;
+  --ink:#fbeff1;
+  --dim:#b9a3a9;
+  --line:#3a262c;
+  --neon:#ff2d55;
+  --glow:rgba(255,45,85,.55);
+  --sign:"Tilt Neon","Avenir Next",Futura,"Century Gothic","Trebuchet MS",sans-serif;
+  --text:"Iowan Old Style","Palatino Linotype",Palatino,"Book Antiqua",Georgia,serif;
+}
+.mild{--c:#9be870;--g:rgba(155,232,112,.45)}
+.medium{--c:#ffb648;--g:rgba(255,182,72,.45)}
+.hot{--c:#ff4d63;--g:rgba(255,77,99,.5)}
+
+*{box-sizing:border-box}
+[hidden]{display:none!important}
+body{margin:0;min-height:100vh;background:var(--black);color:var(--ink);font:17px/1.5 var(--text);-webkit-font-smoothing:antialiased}
+body::before{content:"";position:fixed;top:0;left:0;right:0;height:70vh;pointer-events:none;background:radial-gradient(ellipse 75% 60% at 50% 0%,rgba(255,45,85,.3),transparent 72%)}
+.wrap{position:relative;max-width:560px;margin:0 auto;padding:10px 18px 48px}
+
+.top{display:flex;align-items:center;justify-content:space-between;gap:12px;padding:8px 0 18px}
+.sign{display:flex;align-items:center;gap:10px;animation:flick 1.5s linear 1 both}
+.sign svg{flex:none;width:24px;height:24px;fill:none;stroke:#ffd5dc;stroke-width:1.5;stroke-linejoin:round;filter:drop-shadow(0 0 3px var(--neon)) drop-shadow(0 0 10px var(--neon))}
+.neon{font-family:var(--sign);font-weight:400;color:#ffe6ea;text-shadow:0 0 5px var(--neon),0 0 16px var(--neon),0 0 42px var(--glow)}
+h1{margin:0;font-size:26px;line-height:1.05}
+[data-screen=setup] .top{flex-direction:column;padding:38px 0 4px}
+[data-screen=setup] .sign{flex-direction:column;gap:2px}
+[data-screen=setup] .sign svg{width:56px;height:56px}
+[data-screen=setup] h1{font-size:clamp(54px,17vw,92px)}
+[data-screen=setup] #rulesBtn{display:none}
+@keyframes flick{0%{opacity:.15}7%{opacity:1}11%{opacity:.25}18%{opacity:1}54%{opacity:1}58%{opacity:.5}63%,100%{opacity:1}}
+
+button{font:inherit;color:inherit;cursor:pointer}
+.go{padding:12px 26px;border:1.5px solid #ff8097;border-radius:999px;background:rgba(255,45,85,.12);color:#fff;font-size:18px;box-shadow:0 0 14px var(--glow),inset 0 0 10px rgba(255,45,85,.3)}
+.go:hover{background:rgba(255,45,85,.26)}
+.go:active{transform:scale(.97)}
+.plain{padding:12px 18px;border:1.5px solid var(--line);border-radius:999px;background:transparent;color:var(--ink);font-size:18px}
+.plain:hover{border-color:#6a4a53}
+.link{padding:6px 2px;border:0;background:none;color:var(--dim);text-decoration:underline;text-underline-offset:4px}
+.link:hover{color:#fff}
+:focus-visible{outline:2px solid #fff;outline-offset:3px}
+
+.lede{margin:0 0 30px;text-align:center;font-size:19px;color:var(--dim)}
+.form{max-width:440px;margin:0 auto}
+.f{margin:0 0 22px;padding:0;border:0;min-width:0}
+.q{display:block;margin:0 0 6px;padding:0;color:var(--dim);font-size:16px}
+.two{display:grid;grid-template-columns:1fr 1fr;gap:18px}
+input[type=text]{width:100%;padding:6px 0 8px;border:0;border-bottom:1.5px solid var(--line);border-radius:0;background:transparent;color:#fff;font:inherit;font-size:21px}
+input[type=text]:focus{outline:none;border-bottom-color:var(--neon);box-shadow:0 8px 12px -10px var(--neon)}
+input::placeholder{color:#6d5960}
+.opts{display:flex;flex-wrap:wrap;gap:6px 8px}
+.opt{position:relative}
+.opt input{position:absolute;opacity:0;pointer-events:none}
+.opt span{display:block;padding:7px 15px;border:1.5px solid transparent;border-radius:999px;color:var(--dim);cursor:pointer}
+.opt span:hover{color:#fff}
+.opt input:checked+span{border-color:#ff8097;color:#fff;box-shadow:0 0 12px var(--glow),inset 0 0 8px rgba(255,45,85,.28)}
+.opt input:focus-visible+span{outline:2px solid #fff;outline-offset:2px}
+.row{display:flex;flex-wrap:wrap;align-items:center;gap:12px 16px}
+.note{margin:22px 0 0;color:var(--dim);font-size:15px}
+
+.scores{display:grid;grid-template-columns:1fr 1fr;gap:22px}
+.pl{min-width:0}
+.pl:last-child{text-align:right}
+.who{display:flex;align-items:center;gap:7px;color:var(--dim)}
+.pl:last-child .who{flex-direction:row-reverse}
+.who svg{flex:none;width:15px;height:15px;fill:var(--neon);stroke:none;visibility:hidden;filter:drop-shadow(0 0 5px var(--neon))}
+.pl.on .who{color:#fff}
+.pl.on .who svg{visibility:visible}
+.nm{overflow:hidden;white-space:nowrap;text-overflow:ellipsis}
+.num{font-size:46px;line-height:1.1}
+.of{color:var(--dim);font-size:15px}
+.bar{height:3px;margin-top:6px;border-radius:3px;background:var(--line)}
+.bar i{display:block;width:0;height:100%;border-radius:3px;background:var(--neon);box-shadow:0 0 8px var(--neon);transition:width .4s}
+.pl:last-child .bar i{margin-left:auto}
+.turn{margin:22px 0 16px;text-align:center;font-size:21px}
+
+.piles{display:grid;grid-template-columns:repeat(3,1fr);gap:14px}
+.pile{aspect-ratio:5/7;display:flex;flex-direction:column;align-items:center;justify-content:center;gap:2px;padding:8px 4px;border:1.5px solid var(--c);border-radius:12px;background:#0d0708;box-shadow:0 0 16px var(--g),inset 0 0 14px var(--g),4px 5px 0 -1px #0d0708,4px 5px 0 0 var(--line);transition:transform .15s}
+.pile:hover{transform:translateY(-4px)}
+.pile b{font:400 clamp(20px,6vw,28px)/1.1 var(--sign);color:var(--c);text-shadow:0 0 8px var(--c),0 0 20px var(--g)}
+.pile span{color:var(--dim);font-size:14px}
+.any{display:block;margin:20px auto 0}
+
+.play{display:flex;flex-direction:column;align-items:center;gap:16px;perspective:900px}
+.card{width:min(100%,340px);aspect-ratio:4/5;display:flex;flex-direction:column;padding:18px 20px;border:1.5px solid var(--c);border-radius:18px;background:#0d0708;box-shadow:0 0 22px var(--g),inset 0 0 22px var(--g)}
+.card.deal{animation:deal .45s cubic-bezier(.2,.8,.2,1)}
+@keyframes deal{from{opacity:0;transform:translateY(12px) rotateY(75deg)}to{opacity:1;transform:none}}
+.hd{display:flex;align-items:baseline;justify-content:space-between;gap:10px}
+.kind,.pt{font:400 23px/1.1 var(--sign);color:var(--c);text-shadow:0 0 8px var(--c),0 0 20px var(--g)}
+.sub{margin:6px 0 0;color:var(--dim);font-size:15px;font-style:italic}
+.tx{flex:1;display:flex;align-items:center;justify-content:center;margin:0;padding:12px 0;text-align:center;font-size:clamp(21px,5.6vw,25px);line-height:1.32;color:#fff}
+.ft{display:flex;align-items:center;justify-content:center;gap:8px;color:var(--c)}
+.pips{display:inline-flex;gap:1px}
+.pips svg{width:17px;height:17px;fill:none;stroke:var(--line);stroke-width:1.8;stroke-linejoin:round}
+.pips svg.f{stroke:var(--c);fill:var(--c);fill-opacity:.3;filter:drop-shadow(0 0 4px var(--c))}
+.heat{font:400 17px/1 var(--sign)}
+.acts{display:flex;flex-wrap:wrap;justify-content:center;gap:12px}
+.timer{display:flex;flex-wrap:wrap;align-items:center;justify-content:center;gap:4px 12px;color:var(--dim);font-size:15px}
+.timer button{padding:4px 2px;border:0;background:none;color:var(--dim);text-decoration:underline;text-underline-offset:4px}
+.timer button:hover{color:#fff}
+#clock{min-width:62px;text-align:center;font:400 22px/1 var(--sign);color:var(--ink)}
+#clock.run{color:#ffe6ea;text-shadow:0 0 5px var(--neon),0 0 16px var(--neon)}
+.end{margin:34px 0 0;text-align:center}
+
+.won{padding:26px 0 0;text-align:center}
+.won svg{width:58px;height:58px;fill:none;stroke:#ffd5dc;stroke-width:1.4;stroke-linejoin:round;filter:drop-shadow(0 0 4px var(--neon)) drop-shadow(0 0 14px var(--neon))}
+.won h2{margin:6px 0 10px;font-size:clamp(40px,13vw,72px);line-height:1.05;overflow-wrap:anywhere}
+.prize{max-width:24em;margin:18px auto 26px;font-size:20px;font-style:italic}
+.won .row{justify-content:center}
+
+.over{position:fixed;top:0;right:0;bottom:0;left:0;z-index:5;display:flex;align-items:flex-start;justify-content:center;padding:28px 16px;overflow:auto;background:rgba(7,3,4,.93)}
+.sheet{width:100%;max-width:500px;padding:6px 4px 20px}
+.sheet h2{margin:0 0 14px;font-size:38px;line-height:1.1}
+.sheet h3{margin:22px 0 6px;font-size:17px;font-weight:400;font-style:italic;color:var(--dim)}
+.sheet ol,.sheet ul{margin:0;padding-left:22px}
+.sheet li{margin:6px 0}
+.sheet .tag{font-family:var(--sign);color:var(--c);text-shadow:0 0 8px var(--g)}
+.sheet .row{margin-top:24px}
+
+@media (max-width:420px){.two{grid-template-columns:1fr}.piles{gap:10px}}
+@media (prefers-reduced-motion:reduce){.sign,.card.deal{animation:none}.bar i,.pile{transition:none}}
+</style>
+</head>
+<body data-screen="setup">
+
+<svg width="0" height="0" style="position:absolute" aria-hidden="true">
+  <symbol id="i-heart" viewBox="0 0 24 24"><path d="M12 20C6 15.5 3 12.5 3 8.8 3 6.2 5 4.5 7.3 4.5c1.9 0 3.6 1.1 4.7 3 1.1-1.9 2.8-3 4.7-3C19 4.5 21 6.2 21 8.8c0 3.7-3 6.7-9 11.2z"/></symbol>
+  <symbol id="i-flame" viewBox="0 0 24 24"><path d="M12 2c1 3.5 5 6 5 11a5 5 0 0 1-10 0c0-2 1-3.5 2-4.5.3 1.5 1 2.3 2 2.5C10.5 8 11 5 12 2z"/></symbol>
+</svg>
+
+<div class="wrap">
+  <header class="top">
+    <div class="sign">
+      <svg viewBox="0 0 24 24" aria-hidden="true"><use href="#i-heart"/></svg>
+      <h1 class="neon">Lights Low</h1>
+    </div>
+    <button type="button" class="link" id="rulesBtn">Rules</button>
+  </header>
+
+  <main>
+    <section id="setup">
+      <p class="lede">A truth-or-dare card game for two. It starts sweet and it doesn't stay that way.</p>
+      <form class="form" id="setupForm" autocomplete="off">
+        <div class="f two">
+          <div><label class="q" for="p1">First player</label><input type="text" id="p1" maxlength="16" placeholder="Name"></div>
+          <div><label class="q" for="p2">Second player</label><input type="text" id="p2" maxlength="16" placeholder="Name"></div>
+        </div>
+        <fieldset class="f">
+          <legend class="q">Play to</legend>
+          <div class="opts">
+            <label class="opt"><input type="radio" name="target" value="15"><span>15 points</span></label>
+            <label class="opt"><input type="radio" name="target" value="25" checked><span>25 points</span></label>
+            <label class="opt"><input type="radio" name="target" value="40"><span>40 points</span></label>
+          </div>
+        </fieldset>
+        <fieldset class="f">
+          <legend class="q">Skipping a card costs</legend>
+          <div class="opts">
+            <label class="opt"><input type="radio" name="skip" value="drink" checked><span>A shot or drink</span></label>
+            <label class="opt"><input type="radio" name="skip" value="strip"><span>An item of clothing</span></label>
+            <label class="opt"><input type="radio" name="skip" value="either"><span>Their choice of the two</span></label>
+            <label class="opt"><input type="radio" name="skip" value="none"><span>Nothing</span></label>
+          </div>
+        </fieldset>
+        <fieldset class="f">
+          <legend class="q">Vibrator cards</legend>
+          <div class="opts">
+            <label class="opt"><input type="radio" name="toys" value="1" checked><span>In the deck</span></label>
+            <label class="opt"><input type="radio" name="toys" value="0"><span>Leave them out</span></label>
+          </div>
+        </fieldset>
+        <div class="f">
+          <label class="q" for="stakes">What the winner gets (optional)</label>
+          <input type="text" id="stakes" maxlength="80" placeholder="Breakfast in bed">
+        </div>
+        <div class="row">
+          <button type="submit" class="go">Deal the cards</button>
+          <button type="button" class="plain" id="resume" hidden>Resume last game</button>
+          <button type="button" class="link" id="howBtn">How to play</button>
+        </div>
+        <p class="note"><span id="deckInfo"></span> For two consenting adults. Either of you can skip any card without saying why.</p>
+      </form>
+    </section>
+
+    <section id="game" hidden>
+      <div class="scores">
+        <div class="pl" id="pl0">
+          <div class="who"><svg viewBox="0 0 24 24" aria-hidden="true"><use href="#i-heart"/></svg><span class="nm" id="n0"></span></div>
+          <div><span class="num neon" id="s0">0</span> <span class="of">of <span id="t0">25</span></span></div>
+          <div class="bar"><i id="b0"></i></div>
+        </div>
+        <div class="pl" id="pl1">
+          <div class="who"><svg viewBox="0 0 24 24" aria-hidden="true"><use href="#i-heart"/></svg><span class="nm" id="n1"></span></div>
+          <div><span class="num neon" id="s1">0</span> <span class="of">of <span id="t1">25</span></span></div>
+          <div class="bar"><i id="b1"></i></div>
+        </div>
+      </div>
+
+      <p class="turn" id="turn" aria-live="polite"></p>
+
+      <div id="pick">
+        <div class="piles">
+          <button type="button" class="pile mild" id="pile-mild"><b>Mild</b><span>1 point</span><span id="cnt-mild"></span></button>
+          <button type="button" class="pile medium" id="pile-medium"><b>Medium</b><span>2 points</span><span id="cnt-medium"></span></button>
+          <button type="button" class="pile hot" id="pile-hot"><b>Hot</b><span>3 points</span><span id="cnt-hot"></span></button>
+        </div>
+        <button type="button" class="plain any" id="any">Surprise me</button>
+      </div>
+
+      <div class="play" id="play" hidden>
+        <div class="card" id="card" aria-live="polite">
+          <div class="hd"><span class="kind" id="kind"></span><span class="pt" id="pt"></span></div>
+          <p class="sub" id="sub" hidden></p>
+          <p class="tx" id="tx"></p>
+          <div class="ft">
+            <span class="pips" id="pips" aria-hidden="true"><svg viewBox="0 0 24 24"><use href="#i-flame"/></svg><svg viewBox="0 0 24 24"><use href="#i-flame"/></svg><svg viewBox="0 0 24 24"><use href="#i-flame"/></svg></span>
+            <span class="heat" id="heat"></span>
+          </div>
+        </div>
+        <div class="acts">
+          <button type="button" class="go" id="done">Did it</button>
+          <button type="button" class="plain" id="pass">Pass</button>
+        </div>
+        <div class="timer">
+          <span>Timer</span>
+          <button type="button" data-sec="30">30 sec</button>
+          <button type="button" data-sec="60">1 min</button>
+          <button type="button" data-sec="90">90 sec</button>
+          <button type="button" data-sec="120">2 min</button>
+          <button type="button" data-sec="180">3 min</button>
+          <span id="clock">0:00</span>
+          <button type="button" id="tstop">Reset</button>
+        </div>
+      </div>
+
+      <p class="end"><button type="button" class="link" id="quit">End this game</button></p>
+    </section>
+
+    <section id="win" hidden>
+      <div class="won">
+        <svg viewBox="0 0 24 24" aria-hidden="true"><use href="#i-heart"/></svg>
+        <h2 class="neon" id="winName"></h2>
+        <p id="winLine"></p>
+        <p class="prize" id="winStakes"></p>
+        <div class="row">
+          <button type="button" class="go" id="again">Play again</button>
+          <button type="button" class="plain" id="fresh">Change players</button>
+        </div>
+      </div>
+    </section>
+  </main>
+</div>
+
+<div class="over" id="rules" hidden>
+  <div class="sheet" role="dialog" aria-modal="true" aria-labelledby="rulesTitle">
+    <h2 class="neon" id="rulesTitle">How to play</h2>
+    <ol>
+      <li>Before the first card, agree on what the winner gets and what skipping costs.</li>
+      <li>Take turns. On yours, pick a pile, or choose Surprise me to draw from all three.</li>
+      <li>Read the card out loud, then answer it, do it, or make it up.</li>
+      <li>Did it? You score the card's points.</li>
+      <li>Not feeling it? Pay the skip penalty you chose (a shot or drink, an item of clothing, or nothing) and pass. No points, no questions.</li>
+      <li>The first to reach the target wins. It's 25 points unless you changed it.</li>
+    </ol>
+    <h3>The piles</h3>
+    <ul>
+      <li><span class="tag mild">Mild</span> is sweet and flirty: dates, memories, a few awkward questions. 1 point a card.</li>
+      <li><span class="tag medium">Medium</span> is steamy: teasing, stripping, role play. 2 points.</li>
+      <li><span class="tag hot">Hot</span> is clothes-optional: foreplay, oral, sex, tie-ups, the vibrator. 3 points.</li>
+    </ul>
+    <h3>The cards</h3>
+    <ul>
+      <li>Truth: answer honestly.</li>
+      <li>Act: do what the card says.</li>
+      <li>Create: invent something, improvise, or play a role.</li>
+    </ul>
+    <h3>Special cards</h3>
+    <ul>
+      <li>Pick one: choose either option. It counts all the same.</li>
+      <li>Double dare: do both parts to score. Skipping costs double.</li>
+      <li>A few hard questions also cost double to skip. The card says so.</li>
+      <li>Pays the price: when a card names a loser, they pay the skip penalty. If skipping is free, the price is a kiss.</li>
+      <li>Vibrator cards can be left out when you set up the game.</li>
+    </ul>
+    <h3>House rules</h3>
+    <ul>
+      <li>Either of you can skip any card, and nobody has to explain.</li>
+      <li>Some Truth cards are meant to be uncomfortable. Answer kindly, listen all the way through, or skip.</li>
+      <li>For tie-up cards: something soft, loose knots, and a stop word you both agree on first.</li>
+      <li>A shot or drink is a shot or drink. Water counts.</li>
+      <li>Out of clothes? Switch to shot or drinks, or let your partner name a small forfeit.</li>
+      <li>If a card turns into something better than the game, go. The game keeps your place.</li>
+    </ul>
+    <div class="row"><button type="button" class="go" id="rulesClose">Close</button></div>
+  </div>
+</div>
+
+<script>
+(function () {
+  "use strict";
+
+  // x2(...) marks a card that costs double to skip. vib(...) marks a vibrator card.
+  // In card text, [price] becomes the skip penalty and [double] becomes twice that.
+  function x2(c) {
+    if (typeof c === "string") c = { text: c };
+    c.cost = 2;
+    return c;
+  }
+
+  function vib(c) {
+    if (typeof c === "string") c = { text: c };
+    c.toy = true;
+    return c;
+  }
+
+  var CARDS = {
+    mild: {
+      truth: [
+        "What was your very first impression of your partner?",
+        "When did you first know you wanted to kiss them?",
+        "Which of your partner's outfits makes it hardest to concentrate?",
+        "What's the most romantic thing your partner has ever done for you?",
+        "What song makes you think of the two of you?",
+        "Which small habit of your partner's do you secretly find adorable?",
+        "Where were you for the best kiss the two of you have ever had?",
+        "What did you tell your friends after your first date?",
+        "Which of your partner's features do you catch yourself staring at?",
+        "What compliment from your partner do you still think about?",
+        "Morning cuddles or late-night cuddles? Defend your answer.",
+        "What scent instantly makes you think of your partner?",
+        "Who really made the first move? Give your version.",
+        "What's the most attractive thing your partner does without realizing it?",
+        "What pet name do you secretly love being called?",
+        "Describe your perfect date night together, start to finish.",
+        "What's your favorite photo of the two of you, and why that one?",
+        "A free weekend, no phones, no plans. What do the two of you do?",
+        "Which small habit of your partner's quietly drives you up the wall?",
+        "When did you last feel jealous, and what set it off?",
+        "What do you pretend to like for your partner's sake?",
+        x2("What's a white lie you've told your partner and never corrected?"),
+        "What have you been meaning to apologize to your partner for?",
+        "What did you get completely wrong about your partner when you first met?",
+        "What's your favorite date the two of you have ever been on, and what made it?",
+        "Describe the moment you knew this was more than a crush.",
+        "What's a tiny moment with your partner that you replay in your head?",
+        "Which date went the most wrong and turned out the most fun?",
+        "What's the sweetest thing your partner has done when they thought you weren't looking?",
+        "Which day out together would you relive tomorrow if you could?",
+        "What do you remember about what your partner was wearing the first time you met?",
+        "What's a date you've always wanted to plan for the two of you and haven't yet?",
+        "Tell the story of your first kiss from your side. Your partner adds what you left out.",
+        "Name your partner's favorite dessert. Wrong guess? The price is [price].",
+        "Name your partner's comfort movie or show. Wrong guess? The price is [price].",
+        "What's your partner's favorite thing about you? Guess first, then they tell you.",
+        "Where is your partner's favorite place in the world? Wrong guess? The price is [price].",
+        "Pick one for your next date: a candlelit dinner out, or takeaway on the sofa in pajamas? Say why."
+      ],
+      act: [
+        "Hold eye contact for 30 seconds. Whoever laughs first owes the other a kiss.",
+        "Give your partner a one-minute shoulder rub.",
+        "Kiss your partner anywhere except the lips.",
+        "Pull your partner up for a slow dance. No music? Hum.",
+        "Whisper three things you love about your partner in their ear.",
+        "Trace a word on your partner's back with one finger. They get three guesses.",
+        "Kiss the back of your partner's hand, then work your way up to the elbow.",
+        "Feed your partner a bite of something, as slowly as you can.",
+        "Hug your partner for a full 30 seconds. No patting, no letting go early.",
+        "Play with your partner's hair for one minute.",
+        "Deliver your worst pickup line with your best wink.",
+        "Thumb war, best of three. The loser kisses the winner wherever they point.",
+        "Nuzzle your partner's neck for 15 seconds. No kissing allowed.",
+        "Kiss your partner like you're saying goodbye at an airport.",
+        "Rest your foreheads together and breathe in sync for 30 seconds.",
+        "Give your partner a hand massage while holding eye contact.",
+        "Rock, paper, scissors. The loser gives a 30-second foot rub.",
+        "Steal a kiss, then carry on as if nothing happened.",
+        "Take off your socks as seductively as you possibly can.",
+        "Swap one piece of clothing with your partner and keep it on until your next turn.",
+        "Show your partner the most recent photo on your phone. No deleting first.",
+        "Do your best impression of your partner flirting with you.",
+        "Keep your hands behind your back while your partner plants five kisses wherever they like above the shoulders.",
+        "Close your eyes and let your partner lead you once around the room by the hand.",
+        "Whoever takes longer to get ready to go out pays the price: [price]. No arguing.",
+        "Whoever said 'I love you' first collects a kiss. The other pays the price: [price].",
+        "Pick one: give your partner a 60-second neck rub, or kiss them wherever they point.",
+        x2("Double dare: kiss your partner's forehead, then tell them one thing about how they look tonight that you haven't said yet."),
+        "Each of you names the other's three favorite foods. Whoever gets fewer right pays the price: [price]."
+      ],
+      create: [
+        "Pretend you're meeting your partner for the first time tonight. Introduce yourself.",
+        "Invent a cocktail named after your partner. What's in it?",
+        "Make up a two-line poem about your partner's smile.",
+        "Text your partner something flirty right now, even though they're sitting beside you.",
+        "Give your partner a brand-new pet name and use it in a sentence that makes them blush.",
+        "Narrate how the two of you met as if it were a movie trailer.",
+        "Describe your partner the way a fancy menu would describe the chef's special.",
+        "Name the romantic comedy about your relationship, and cast both leads.",
+        "Create a secret handshake that ends in a kiss.",
+        "Invent a secret signal that means 'let's get out of here.' Demonstrate it.",
+        "Sing your partner one line of a love song you make up on the spot.",
+        "Write a dating-profile headline that sells your partner in ten words or fewer.",
+        "Direct the perfect movie kiss: pick the setting, call action, and star in it.",
+        "Give a heartfelt toast to your partner, with a real glass or an imaginary one.",
+        "Plan a surprise date in 30 seconds: where you're going and what you're wearing.",
+        "Play fortune teller. Read your partner's palm and predict a very lucky night.",
+        "Strike a romance-novel cover pose together and take the photo.",
+        "Find a constellation in your partner's freckles and give it a name.",
+        "Role-play: you're a bartender at closing time and your partner is the last customer. Talk them into staying.",
+        "Role-play: you're a tailor taking your partner's measurements. Be thorough.",
+        "Role-play: you're a celebrity and your partner is a starstruck fan. Sign an autograph somewhere memorable.",
+        "Role-play: the two of you are on your first date again. Ask the question you were too nervous to ask back then.",
+        "Interview your partner for the job of being your date tonight. Three questions, then hire them with a kiss.",
+        "Role-play: you're a dance teacher and your partner has two left feet. Hold them close and fix their posture.",
+        "Recreate your first kiss, exactly as it happened. Then show how you'd do it now.",
+        "Retell your first date as a bedtime story, starting with 'Once upon a time.'",
+        "Plan your dream anniversary in 30 seconds: where you wake up, what you eat, and how the night ends."
+      ]
+    },
+    medium: {
+      truth: [
+        "What does your partner do that instantly puts you in the mood?",
+        "Lights on or lights off? Explain yourself.",
+        "Where's the riskiest place the two of you have ever gotten carried away?",
+        "What's one thing you've wanted to try together but haven't asked for?",
+        "Which part of your partner's body do you most love to touch?",
+        "What's your favorite thing for your partner to wear to bed, or not wear?",
+        "Which have you been craving lately: a long, unhurried evening or something sudden and urgent?",
+        "Where do you most like to be kissed, other than your mouth?",
+        "What's the sexiest thing your partner has ever said to you?",
+        "Have you had a dream about your partner that you never mentioned? Tell it now.",
+        "What time of day are you most in the mood?",
+        "Do you like to be teased, or would you rather your partner got to the point?",
+        "Which room at home have the two of you not properly broken in yet?",
+        "What's your favorite way to be woken up?",
+        "What sets the mood best for you: music, lighting, words, or touch?",
+        "Rate your last make-out session out of ten. What would make it an eleven?",
+        "What do you find sexy that might surprise your partner?",
+        "What were you most nervous about the first time the two of you were together?",
+        x2("What does your partner do in bed that does less for you than they think?"),
+        "Have you ever been in the mood and too shy to say so? What stopped you?",
+        x2("What's a turn-off you've never mentioned?"),
+        "What's the most awkward moment the two of you have had in bed?",
+        "When do you feel least confident with your clothes off, and what helps?",
+        "What have the two of you tried that you'd rather not repeat?",
+        "What's the most turned on you've ever been on a date with your partner? What were they doing?",
+        "Pick one: be kissed on the neck or have your back scratched? Then ask for it nicely.",
+        vib("What's your favorite way to use the vibrator: which speed, which spot, and who's holding it?"),
+        vib("What would you like to try with the vibrator that the two of you haven't yet?"),
+        "Which memory of the two of you would you least want your friends to hear about?"
+      ],
+      act: [
+        "Kiss your partner's neck for 30 seconds.",
+        "Make out for one full minute. Hands stay above the waist.",
+        "Give your partner a 60-second lap dance. They keep their hands to themselves.",
+        "Take off one thing you're wearing. Your partner chooses which.",
+        "Close your eyes while your partner kisses three different spots. No peeking until the third.",
+        "Run an ice cube, or one cold fingertip, slowly along your partner's collarbone.",
+        "Whisper in your partner's ear exactly what you'd like to do with them later.",
+        "Give your partner a two-minute back rub under their shirt.",
+        "Kiss your way from your partner's wrist to their shoulder.",
+        "Straddle your partner's lap and kiss them like you mean it for 30 seconds.",
+        "Let your partner give you three playful spanks. They decide how playful.",
+        "Kiss your partner and gently tug their lower lip with your teeth.",
+        "Put a drop of something sweet on your partner's neck and kiss it off.",
+        "Undo one button, zip, or clasp on your partner using only one hand.",
+        "Trace your fingertips slowly up the inside of your partner's leg. Stop when they say so.",
+        "Kiss your partner's stomach, just above the waistband.",
+        "No words: act out your favorite thing the two of you do together. Your partner has 30 seconds to guess.",
+        "Hold your partner's wrists gently above their head and kiss them for 20 seconds.",
+        "Take off your top slowly, without breaking eye contact.",
+        "Flip a coin three times. Heads, you lose an item of clothing. Tails, your partner does.",
+        "Strip quiz: your partner asks three questions about themselves. You lose one item for every wrong answer.",
+        "Keep your hands flat at your sides while your partner teases you for 45 seconds. No touching back.",
+        "Cover your eyes. Your partner touches you with three different objects, and you guess each one.",
+        "Do your best impression of the sounds your partner makes in bed.",
+        vib("Run the vibrator slowly along your partner's neck, shoulders, and inner arms for one minute. Nowhere else yet."),
+        vib("Hold the vibrator against your partner over their clothes for 30 seconds. They choose where."),
+        "Pick one: lose a piece of clothing, or give your partner a 60-second lap dance.",
+        "Your partner picks one for you: eyes covered, or hands behind your back. Then they kiss you for 30 seconds.",
+        x2("Double dare: take off one thing you're wearing, then kiss your partner somewhere they don't expect."),
+        "Take turns naming places on each other's bodies you've kissed. Whoever runs dry first pays double: [double].",
+        "Thumb war, one round. The loser pays double: [double]."
+      ],
+      create: [
+        "Read the label on the nearest bottle or package in your most seductive voice.",
+        "Pick a character (secret agent, rock star, or royalty) and seduce your partner in character for one minute.",
+        "Disappear for one minute and come back having sent your partner a photo that leaves them curious.",
+        "Make up a three-sentence steamy story starring the two of you. Tell it out loud.",
+        "Invent a new kind of kiss, name it, and demonstrate.",
+        "Create a coupon for one favor your partner can redeem tonight. Announce what it's good for.",
+        "Role-play: you're strangers stuck in a hotel elevator. You have one minute.",
+        "Describe how you hope tonight ends, the way a sommelier would describe a wine.",
+        "Design the outfit you'd most love to see your partner in, head to toe. Or less.",
+        "Give tonight's forecast for the two of you in your best weather-presenter voice.",
+        "Make up a code word that means 'bedroom, now.' Use it in an innocent sentence.",
+        "Build a three-song playlist for setting the mood. Play the first one.",
+        "Play massage therapist: start with a professional introduction, then give a very unprofessional one-minute massage.",
+        "Narrate your partner's flirting style like a nature documentary.",
+        "Compose a text designed to ruin your partner's concentration at work. Read it aloud.",
+        "Give your partner a private dance lesson: three moves, all of them close.",
+        "Write a custom dare for your partner. If they do it, they pick where you kiss them.",
+        "Write the opening line of the romance novel about tonight.",
+        "Role-play: you're a personal trainer and your partner needs a lot of hands-on correction.",
+        "Role-play: you're a bodyguard and your partner is the star you're meant to protect, not kiss.",
+        "Role-play a blind date that is going far too well.",
+        "Role-play: you're a photographer and your partner is the model. Direct three poses, each bolder than the last.",
+        "Role-play: you've been sent to search your partner for something hidden. Be thorough.",
+        "You're royalty for one minute. Give your partner three commands, each a little bolder than the last.",
+        vib("Give the vibrator a name and a backstory. Then introduce it to your partner's neck."),
+        "Pick one and play it for a minute: the shy one being seduced, or the bold one doing the seducing.",
+        x2("Double dare: describe your partner's best feature like an auctioneer, then seal the sale with a kiss right there.")
+      ]
+    },
+    hot: {
+      truth: [
+        "Which position with your partner beats all the others, and what makes it so good?",
+        "Describe exactly how you like to be touched when you're really turned on.",
+        "What's the hottest thing the two of you have ever done? Relive it out loud.",
+        "Giving oral or receiving it: which do you enjoy more, and why?",
+        "What's a fantasy you've never told your partner about?",
+        "Where would you most like to have sex that the two of you haven't yet?",
+        "What's one thing you'd like more of in bed?",
+        "Do you prefer to take charge or to be told what to do? When?",
+        "What's the one thing your partner does that gets you there every time?",
+        "Is there a toy you'd like to bring into the bedroom?",
+        "What was going through your head the first time the two of you had sex?",
+        "Morning sex, afternoon sex, or middle-of-the-night sex? Rank them.",
+        "What would you love to hear your partner say during sex?",
+        "Rough or tender: what are you in the mood for tonight?",
+        "What's your favorite kind of foreplay, and how long do you really want it to last?",
+        "When is the most inappropriate moment you've caught yourself thinking about sex with your partner?",
+        "What's something the two of you did once that you've been wanting to repeat?",
+        "If the rest of tonight were entirely up to you, what happens after this game?",
+        x2("Have you ever faked it with your partner? When, and why?"),
+        x2("What do you want in bed that you've been afraid your partner would judge?"),
+        "If you could change one thing about your sex life without hurting anyone's feelings, what would it be?",
+        "How often would the two of you have sex if it were entirely up to you?",
+        "Name one thing you'd never do in bed and one thing you'd try exactly once.",
+        "What do you think your partner's most secret fantasy is? They tell you how close you got.",
+        vib("Would you rather use the vibrator on your partner or have it used on you? Say exactly why."),
+        "Pick one to give up for a month: kissing or oral. Defend your choice.",
+        "Which night with your partner do you think about when you're alone?",
+        "Pick one for tonight: you take charge, or your partner does. What happens first?"
+      ],
+      act: [
+        "Undress your partner down to their underwear. Take your time.",
+        "Strip to your underwear as slowly as you can stand. Your partner watches, hands to themselves.",
+        "Go down on your partner for two minutes. They set the pace.",
+        "For two minutes, kiss and touch your partner everywhere except where they want it most.",
+        "Cover your partner's eyes with a scarf, then use your hands and mouth on them for two minutes.",
+        "Give your partner a three-minute massage with oil or lotion. Nothing is off-limits unless they say so.",
+        "Take your partner's hand and show them exactly how you like to be touched.",
+        "For 90 seconds, use only your mouth on your partner, anywhere they ask.",
+        "Make out for two minutes wearing as little as you both dare.",
+        "Pin your partner down and kiss from their neck to their inner thighs.",
+        "For three minutes, your partner gets whatever kind of foreplay they ask for.",
+        "Two minutes of oral for both of you, at the same time.",
+        "Bring your partner as close to the edge as you can in two minutes. Then stop.",
+        "Take off everything below your waist, or let your partner do it for you.",
+        "Straddle your partner and grind slowly for 60 seconds.",
+        "Tell your partner three things you're about to do to them. Then do all three.",
+        "Let your partner tie your wrists loosely with a scarf and have their way with you for two minutes.",
+        "Pick a position and start having sex right now. The game picks up again when you do.",
+        "Strip completely, one item at a time, in the order your partner calls out.",
+        "Put on a song and strip until it ends. Whatever you still have on at the last note, your partner removes.",
+        "Tie your partner's wrists with something soft and tease them for two minutes. Agree on a stop word first.",
+        "Hands behind your back, tied or just held there. For two minutes you may use only your mouth.",
+        "Face sitting, two minutes: your partner lies back and you take the seat. They tap your leg twice if they need a breather.",
+        "Lie back and invite your partner to sit on your face. They stay as long as they like, up to three minutes.",
+        vib("Use the vibrator on your partner for two minutes. They choose where, you choose the speed."),
+        vib("Hand your partner the vibrator and lie back. Two minutes, their rules."),
+        vib("Tease your partner with the vibrator everywhere except where they want it for one minute. Then give in for one more."),
+        vib("Use the vibrator on your partner while they try to answer three questions with a straight face. You ask the questions."),
+        vib("Hold the vibrator while your partner guides your hand. Follow their lead for two minutes."),
+        "Pick one: two minutes of giving or two minutes of receiving. Your partner gets the other on their next turn.",
+        vib("Your partner picks one: your hands, your mouth, or the vibrator. They get two minutes of it."),
+        x2("Double dare: undress your partner to their underwear, then use your mouth wherever they point for one minute."),
+        x2("Double dare: strip completely, then sit in your partner's lap and kiss them for a full minute.")
+      ],
+      create: [
+        "Describe your fantasy for the rest of tonight in detail. Then make the first move.",
+        "Role-play: you're strangers who just met at a hotel bar. Take it upstairs and see how far the scene goes.",
+        "Invent a brand-new position, give it a name, and try it out.",
+        "Direct a scene: tell your partner where to stand, what to take off, and what happens next. They follow for two minutes.",
+        "Write a filthy fortune-cookie fortune for your partner. Then make it come true.",
+        "Stage a private photo shoot: you direct, your partner poses, wardrobe optional. Decide together which shots to keep.",
+        "Offer a three-course menu of things you'll do tonight: starter, main, dessert. Your partner orders one now.",
+        "In your lowest voice, tell your partner exactly what you want to do to them. Thirty seconds, no stopping.",
+        "Fetch something sweet from the kitchen, put it somewhere on your partner, and remove it without using your hands.",
+        "Whisper three things you could do to your partner right now. They choose one, and you deliver.",
+        "Set the scene: dim the lights, choose a song, arrange the pillows. Then show your partner what it's all for.",
+        "Agree on the silliest safe word you can think of. Then do whatever your partner asks for two minutes.",
+        "Give a guided tour of your three most sensitive spots, then let your partner test the directions.",
+        "Sit back to back and take turns describing what you'd be doing to each other. One minute, no touching yet.",
+        "Play sculptor: arrange your partner exactly the way you want them. Then join in.",
+        "Compose the dirtiest three-line poem you can, perform it, and act out the last line.",
+        "Replay your first night together, with everything you know now.",
+        "Invent the hottest dare you can think of for the two of you. If your partner agrees, do it now.",
+        "Role-play: you're rival spies and you've caught your partner. Tie their hands and tease the secret out of them.",
+        "Role-play: artist and nude model. Your partner poses, and you adjust the pose as often as you need to.",
+        "Role-play: you run a very exclusive spa. Your partner picks a treatment, extras included.",
+        "Role-play: the two of you are having a secret affair and have exactly five minutes in a hotel room.",
+        "Role-play: your partner rang for room service. Deliver more than they ordered.",
+        "You're in charge for three minutes. Blindfold your partner and describe everything you're about to do before you do it.",
+        vib("Role-play: you're a salesperson demonstrating the vibrator to a very interested customer. Be thorough."),
+        vib("Cover your partner's eyes and make them guess where the vibrator lands next. Three spots, three guesses."),
+        "Pick one and act it out: a massage that goes too far, or a dance lesson that never gets to the dancing.",
+        x2("Double dare: write a three-line script for the next two minutes, then perform it together, word for word.")
+      ]
+    }
+  };
+
+  var HEATS = ["mild", "medium", "hot"];
+  var TYPES = ["truth", "act", "create"];
+  var PTS = { mild: 1, medium: 2, hot: 3 };
+  var NAME = { mild: "Mild", medium: "Medium", hot: "Hot" };
+  var KIND = { truth: "Truth", act: "Act", create: "Create" };
+  var SKIP = {
+    drink: {
+      suffix: " or drink",
+      pass: ["shot or drink and pass", "shot or drink twice and pass"],
+      price: ["a shot or drink", "two shot or drinks"]
+    },
+    strip: {
+      suffix: " or strip",
+      pass: ["Strip and pass", "Strip twice and pass"],
+      price: ["an item of clothing", "two items of clothing"]
+    },
+    either: {
+      suffix: ", shot or drink or strip",
+      pass: ["shot or drink or strip, then pass", "shot or drink or strip twice, then pass"],
+      price: ["a shot or drink or an item of clothing", "two shot or drinks or two items of clothing"]
+    },
+    none: {
+      suffix: " or pass",
+      pass: ["Pass", "Pass"],
+      price: ["a kiss", "two kisses"]
+    }
+  };
+  var KEY = "lights-low-save-2";
+
+  var DECK = [];
+  HEATS.forEach(function (h) {
+    TYPES.forEach(function (t) {
+      CARDS[h][t].forEach(function (c) {
+        if (typeof c === "string") c = { text: c };
+        DECK.push({ heat: h, type: t, text: c.text, cost: c.cost || 1, toy: !!c.toy });
+      });
+    });
+  });
+
+  var S = null;
+  var tick = null;
+
+  function $(id) { return document.getElementById(id); }
+
+  function shuffle(a) {
+    for (var i = a.length - 1; i > 0; i--) {
+      var j = Math.floor(Math.random() * (i + 1));
+      var t = a[i]; a[i] = a[j]; a[j] = t;
+    }
+    return a;
+  }
+
+  function freshPile(h, toys) {
+    var ids = [];
+    DECK.forEach(function (c, i) {
+      if (c.heat === h && (toys || !c.toy)) ids.push(i);
+    });
+    return shuffle(ids);
+  }
+
+  function freshPiles(toys) {
+    return { mild: freshPile("mild", toys), medium: freshPile("medium", toys), hot: freshPile("hot", toys) };
+  }
+
+  function save() {
+    try { localStorage.setItem(KEY, JSON.stringify(S)); } catch (e) {}
+  }
+
+  function clearSave() {
+    try { localStorage.removeItem(KEY); } catch (e) {}
+  }
+
+  function load() {
+    try {
+      var s = JSON.parse(localStorage.getItem(KEY));
+      if (s && s.deckSize === DECK.length && !s.over && s.players && s.players.length === 2 && s.piles && SKIP.hasOwnProperty(s.skip)) return s;
+    } catch (e) {}
+    return null;
+  }
+
+  function show(name) {
+    ["setup", "game", "win"].forEach(function (n) { $(n).hidden = n !== name; });
+    document.body.setAttribute("data-screen", name);
+    window.scrollTo(0, 0);
+  }
+
+  function refreshResume() {
+    $("resume").hidden = !load();
+  }
+
+  function newState(n1, n2, target, skip, toys, stakes, first) {
+    return {
+      deckSize: DECK.length,
+      players: [{ name: n1, score: 0, kept: 0 }, { name: n2, score: 0, kept: 0 }],
+      turn: first,
+      target: target,
+      skip: skip,
+      toys: toys,
+      stakes: stakes,
+      piles: freshPiles(toys),
+      current: null,
+      over: false
+    };
+  }
+
+  function start() {
+    var n1 = $("p1").value.trim() || "Player 1";
+    var n2 = $("p2").value.trim() || "Player 2";
+    var target = Number(document.querySelector('input[name="target"]:checked').value);
+    var skip = document.querySelector('input[name="skip"]:checked').value;
+    var toys = document.querySelector('input[name="toys"]:checked').value === "1";
+    S = newState(n1, n2, target, skip, toys, $("stakes").value.trim(), Math.random() < 0.5 ? 0 : 1);
+    save();
+    show("game");
+    render(false);
+  }
+
+  function render(animate) {
+    var has = S.current !== null;
+    S.players.forEach(function (p, i) {
+      $("n" + i).textContent = p.name;
+      $("s" + i).textContent = p.score;
+      $("t" + i).textContent = S.target;
+      $("b" + i).style.width = Math.min(100, Math.round(p.score / S.target * 100)) + "%";
+      $("pl" + i).className = "pl" + (i === S.turn ? " on" : "");
+    });
+    $("turn").textContent = S.players[S.turn].name + (has ? ", read it out loud." : ", pick a pile.");
+    HEATS.forEach(function (h) {
+      var n = S.piles[h].length;
+      $("cnt-" + h).textContent = n ? n + " left" : "reshuffles";
+    });
+    $("pick").hidden = has;
+    $("play").hidden = !has;
+    if (!has) return;
+
+    var c = DECK[S.current];
+    var m = SKIP[S.skip];
+    var pts = PTS[c.heat];
+    var costly = c.cost > 1 && S.skip !== "none";
+    var card = $("card");
+    card.className = "card " + c.heat;
+    $("kind").textContent = KIND[c.type] + m.suffix;
+    $("pt").textContent = "+" + pts;
+    $("sub").hidden = !costly;
+    $("sub").textContent = costly ? "Skipping this one costs " + m.price[1] + "." : "";
+    $("tx").textContent = c.text.split("[price]").join(m.price[0]).split("[double]").join(m.price[1]);
+    $("heat").textContent = NAME[c.heat];
+    var pips = $("pips").children;
+    for (var k = 0; k < pips.length; k++) {
+      pips[k].setAttribute("class", k < pts ? "f" : "");
+    }
+    $("done").textContent = "Did it, +" + pts;
+    $("pass").textContent = m.pass[c.cost > 1 ? 1 : 0];
+    if (animate) {
+      void card.offsetWidth;
+      card.className += " deal";
+    }
+  }
+
+  function draw(h) {
+    if (!S || S.current !== null) return;
+    if (S.piles[h].length === 0) S.piles[h] = freshPile(h, S.toys);
+    S.current = S.piles[h].pop();
+    stopTimer();
+    save();
+    render(true);
+  }
+
+  function drawAny() {
+    if (!S || S.current !== null) return;
+    var total = 0;
+    HEATS.forEach(function (h) { total += S.piles[h].length; });
+    if (total === 0) {
+      S.piles = freshPiles(S.toys);
+      HEATS.forEach(function (h) { total += S.piles[h].length; });
+    }
+    var r = Math.floor(Math.random() * total);
+    for (var k = 0; k < HEATS.length; k++) {
+      var n = S.piles[HEATS[k]].length;
+      if (r < n) { draw(HEATS[k]); return; }
+      r -= n;
+    }
+  }
+
+  function resolve(done) {
+    if (!S || S.current === null) return;
+    var p = S.players[S.turn];
+    if (done) {
+      p.score += PTS[DECK[S.current].heat];
+      p.kept += 1;
+    }
+    S.current = null;
+    stopTimer();
+    if (p.score >= S.target) {
+      S.over = true;
+      clearSave();
+      win(S.turn);
+      return;
+    }
+    S.turn = 1 - S.turn;
+    save();
+    render(false);
+  }
+
+  function win(i) {
+    var w = S.players[i];
+    var l = S.players[1 - i];
+    $("winName").textContent = w.name + " wins";
+    $("winLine").textContent = w.score + " to " + l.score + " over " + l.name + ", in " + w.kept + (w.kept === 1 ? " card." : " cards.");
+    $("winStakes").textContent = S.stakes ? "The reward: " + S.stakes : "Winner names the reward. Loser delivers.";
+    show("win");
+  }
+
+  function rematch() {
+    if (!S) return;
+    var loser = S.players[0].score >= S.target ? 1 : 0;
+    S = newState(S.players[0].name, S.players[1].name, S.target, S.skip, S.toys, S.stakes, loser);
+    save();
+    show("game");
+    render(false);
+  }
+
+  function fmt(s) {
+    var m = Math.floor(s / 60);
+    var r = s % 60;
+    return m + ":" + (r < 10 ? "0" : "") + r;
+  }
+
+  function stopTimer() {
+    if (tick) { clearInterval(tick); tick = null; }
+    var o = $("clock");
+    o.textContent = "0:00";
+    o.className = "";
+  }
+
+  function startTimer(sec) {
+    stopTimer();
+    var left = sec;
+    var o = $("clock");
+    o.textContent = fmt(left);
+    o.className = "run";
+    tick = setInterval(function () {
+      left -= 1;
+      if (left <= 0) {
+        clearInterval(tick);
+        tick = null;
+        o.textContent = "Time!";
+        try { if (navigator.vibrate) navigator.vibrate(300); } catch (e) {}
+      } else {
+        o.textContent = fmt(left);
+      }
+    }, 1000);
+  }
+
+  function openRules() {
+    $("rules").hidden = false;
+    $("rulesClose").focus();
+  }
+
+  function closeRules() {
+    $("rules").hidden = true;
+  }
+
+  $("setupForm").addEventListener("submit", function (e) { e.preventDefault(); start(); });
+  $("resume").addEventListener("click", function () {
+    var s = load();
+    if (s) { S = s; show("game"); render(false); }
+  });
+  HEATS.forEach(function (h) {
+    $("pile-" + h).addEventListener("click", function () { draw(h); });
+  });
+  $("any").addEventListener("click", drawAny);
+  $("done").addEventListener("click", function () { resolve(true); });
+  $("pass").addEventListener("click", function () { resolve(false); });
+  $("quit").addEventListener("click", function () {
+    if (window.confirm("End this game and go back to the start?")) {
+      clearSave();
+      S = null;
+      stopTimer();
+      refreshResume();
+      show("setup");
+    }
+  });
+  $("again").addEventListener("click", rematch);
+  $("fresh").addEventListener("click", function () { S = null; refreshResume(); show("setup"); });
+  Array.prototype.forEach.call(document.querySelectorAll("[data-sec]"), function (b) {
+    b.addEventListener("click", function () { startTimer(Number(b.getAttribute("data-sec"))); });
+  });
+  $("tstop").addEventListener("click", stopTimer);
+  $("rulesBtn").addEventListener("click", openRules);
+  $("howBtn").addEventListener("click", openRules);
+  $("rulesClose").addEventListener("click", closeRules);
+  $("rules").addEventListener("click", function (e) { if (e.target === $("rules")) closeRules(); });
+  document.addEventListener("keydown", function (e) { if (e.key === "Escape") closeRules(); });
+
+  $("deckInfo").textContent = DECK.length + " cards in the deck: " + HEATS.map(function (h) {
+    return DECK.filter(function (c) { return c.heat === h; }).length + " " + h;
+  }).join(", ") + ".";
+  refreshResume();
+})();
+</script>
+</body>
+</html>
